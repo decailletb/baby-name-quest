@@ -47,24 +47,26 @@ communs, synchronisés entre deux appareils via un simple code de couple.
 | 17 | Découvrir : filtres première lettre + popularité (les « rares » masqués par défaut), mémorisés | [x] fait | — |
 | 18 | Familles d'orthographes affinées (é final, « dj », finales muettes, prénoms mixtes) | [x] fait | b0f0d5f |
 | 19 | Base injoignable : message clair + « Réessayer » ; workflow de maintien Supabase (lun./jeu.) | [x] fait | 6468dad, 6c754b3 |
+| 20 | Votes : chargement complet au-delà de 1 000 lignes (pagination) | [x] fait | ec20cff |
+| 21 | Fiches détaillées (étymologie, caractère, traditions, thèmes) pour 2 002 prénoms | [x] fait | — |
+| 22 | Filtres communs : tradition, thème, style et époque, sonorité, Suisse et international | [x] fait | — |
 
 ## PROCHAINE ACTION
-1. Benjamin : réactiver le projet Supabase (tableau de bord Supabase > projet > « Restore project »),
-   puis fusionner la PR de la branche de travail.
-2. Après la fusion : lancer à la main le workflow « Maintien de la base » (onglet Actions) et vérifier
-   qu'il est vert ; vérifier sur le site que la connexion avec un code de couple aboutit.
-3. Tester la synchronisation avec deux navigateurs et le même code de couple ; consigner le résultat ici.
+1. Benjamin : relire et fusionner la PR de la branche `feat/sleepy-fermi-11rhiu` (le site n'est déployé que
+   depuis `main`).
+2. Après la fusion : vérifier sur les deux téléphones que tous les favoris et prénoms passés sont là.
+3. Compléter au besoin `data/details.json` (prénoms au-delà du rang 2 000), puis `npm run build:names`.
 
 ## BLOQUÉ / EN ATTENTE DE BENJAMIN
-- **Base Supabase en pause** (constaté le 2026-11-03) : le nom d'hôte du projet ne résout plus
-  (NXDOMAIN), le site en ligne ne peut plus charger un couple. Seul le propriétaire peut la réactiver
-  depuis le tableau de bord Supabase (un projet gratuit en pause depuis plus de 90 jours ne peut plus
-  être restauré : agir rapidement).
-- Fusionner la PR de la branche de travail : le déploiement Pages n'est autorisé que depuis `main`
-  (règle de protection de l'environnement `github-pages`), et les secrets Supabase (créés après la
-  fusion précédente) ne seront intégrés qu'au prochain build sur `main`.
+- Fusion de la PR.
 
 ## Journal
+- 2026-12-28 — Base Supabase en ligne (maintien vert) ; données du couple présentes : 2 profils, 1 422 votes,
+  24 favoris, 2 matchs. Défaut trouvé : l'API plafonne à 1 000 lignes, 422 votes n'étaient pas chargés ; lecture
+  paginée, vérifiée contre la vraie base (1 422 chargés). Ajouts : fiches détaillées (`data/details.json`,
+  1 256 significations nouvelles, 328 corrigées), filtres communs à Découvrir et à la Liste (`src/data/traits.ts`),
+  signification dans les favoris. Identifiants et rangs du dataset inchangés. Vérifié dans Chromium (viewport
+  iPhone, aucune erreur console).
 - 2026-11-03 — Vérifications : run CI 26 sur `main` vert et déployé ; le site en ligne
   (https://decailletb.github.io/baby-name-quest/) contient bien le tri « Alphabétique », les filtres et les
   familles d'orthographes. Base Supabase injoignable (projet en pause, DNS NXDOMAIN) : le site restait sur
