@@ -2,25 +2,25 @@ import { countSyllables, endingOf, hasAccent, isCompound } from './sounds';
 import type { NameEntry, NameStyle, Theme, Tradition } from './types';
 
 export const TRADITION_LABELS: Record<Tradition, string> = {
-  chretienne: 'Chrétienne',
-  juive: 'Juive',
-  musulmane: 'Musulmane',
-  hindoue: 'Hindoue ou bouddhiste',
-  mythologie: 'Mythologie',
-  aucune: 'Sans lien religieux connu',
+  christian: 'Chrétienne',
+  jewish: 'Juive',
+  muslim: 'Musulmane',
+  hindu: 'Hindoue ou bouddhiste',
+  mythology: 'Mythologie',
+  none: 'Sans lien religieux connu',
 };
 
 export const THEME_LABELS: Record<Theme, string> = {
   nature: 'Nature',
-  lumiere: 'Lumière',
-  force: 'Force',
-  amour: 'Amour',
-  sagesse: 'Sagesse',
-  paix: 'Paix',
-  divin: 'Divin',
-  joie: 'Joie',
-  noblesse: 'Noblesse',
-  beaute: 'Beauté',
+  light: 'Lumière',
+  strength: 'Force',
+  love: 'Amour',
+  wisdom: 'Sagesse',
+  peace: 'Paix',
+  divine: 'Divin',
+  joy: 'Joie',
+  nobility: 'Noblesse',
+  beauty: 'Beauté',
 };
 
 export const STYLE_LABELS: Record<NameStyle, string> = {
@@ -205,5 +205,11 @@ export function sanitizeTraits(input: unknown): TraitFilters {
 
 /** Whether there is more to read about a name than its short meaning. */
 export function hasProfile(entry: NameEntry): boolean {
-  return Boolean(entry.etymology || entry.character || entry.traditions?.length);
+  return Boolean(
+    entry.etymology ||
+    entry.character ||
+    entry.traditions?.length ||
+    entry.themes?.length ||
+    entry.uncertain,
+  );
 }

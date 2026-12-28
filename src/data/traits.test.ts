@@ -25,12 +25,12 @@ const make = (name: string, partial: Partial<NameEntry> = {}): NameEntry => ({
 });
 
 const gabriel = make('Gabriel', {
-  traditions: ['chretienne', 'juive', 'musulmane'],
-  themes: ['force', 'divin'],
+  traditions: ['christian', 'jewish', 'muslim'],
+  themes: ['strength', 'divine'],
   style: 'timeless',
   international: true,
 });
-const milan = make('Milan', { traditions: ['aucune'], themes: ['amour'], trend: 'up' });
+const milan = make('Milan', { traditions: ['none'], themes: ['love'], trend: 'up' });
 const rare = make('Zorblax');
 
 describe('matchesTraits', () => {
@@ -39,19 +39,19 @@ describe('matchesTraits', () => {
   });
 
   it('matches any of the traditions of a name, and leaves out unknown ones', () => {
-    const traits = { ...EMPTY_TRAITS, traditions: ['musulmane', 'hindoue'] };
+    const traits = { ...EMPTY_TRAITS, traditions: ['muslim', 'hindu'] };
     expect(matchesTraits(gabriel, traits)).toBe(true);
     expect(matchesTraits(milan, traits)).toBe(false);
-    expect(matchesTraits(rare, { ...EMPTY_TRAITS, traditions: ['aucune'] })).toBe(false);
+    expect(matchesTraits(rare, { ...EMPTY_TRAITS, traditions: ['none'] })).toBe(false);
   });
 
   it('combines groups, and requires every « reach » option', () => {
-    expect(matchesTraits(gabriel, { ...EMPTY_TRAITS, themes: ['force'], syllables: ['3'] })).toBe(
-      true,
-    );
-    expect(matchesTraits(gabriel, { ...EMPTY_TRAITS, themes: ['force'], syllables: ['2'] })).toBe(
-      false,
-    );
+    expect(
+      matchesTraits(gabriel, { ...EMPTY_TRAITS, themes: ['strength'], syllables: ['3'] }),
+    ).toBe(true);
+    expect(
+      matchesTraits(gabriel, { ...EMPTY_TRAITS, themes: ['strength'], syllables: ['2'] }),
+    ).toBe(false);
     expect(matchesTraits(milan, { ...EMPTY_TRAITS, reach: ['plain'] })).toBe(true);
     expect(matchesTraits(milan, { ...EMPTY_TRAITS, reach: ['plain', 'international'] })).toBe(
       false,
@@ -76,17 +76,19 @@ describe('isMoreSwiss', () => {
 
 describe('selection helpers', () => {
   it('toggles and counts groups', () => {
-    const once = toggleTrait(EMPTY_TRAITS, 'themes', 'paix');
-    expect(once.themes).toEqual(['paix']);
-    expect(countTraits(toggleTrait(once, 'themes', 'joie'))).toBe(1);
-    expect(toggleTrait(once, 'themes', 'paix')).toEqual(EMPTY_TRAITS);
+    const once = toggleTrait(EMPTY_TRAITS, 'themes', 'peace');
+    expect(once.themes).toEqual(['peace']);
+    const twice = toggleTrait(once, 'themes', 'joy');
+    expect(twice.themes).toEqual(['peace', 'joy']);
+    expect(countTraits(twice)).toBe(1);
+    expect(toggleTrait(once, 'themes', 'peace')).toEqual(EMPTY_TRAITS);
   });
 
   it('sanitizes stored values', () => {
     expect(sanitizeTraits(undefined)).toEqual(EMPTY_TRAITS);
-    expect(sanitizeTraits({ themes: ['paix', 'nope', 3], reach: 'swiss' })).toEqual({
+    expect(sanitizeTraits({ themes: ['peace', 'nope', 3], reach: 'swiss' })).toEqual({
       ...EMPTY_TRAITS,
-      themes: ['paix'],
+      themes: ['peace'],
     });
   });
 });

@@ -1,6 +1,12 @@
 import type { NameDetails, NameEntry, NamesMeta } from './types';
 
 let cache: Promise<NameEntry[]> | null = null;
+let profilesFailed = false;
+
+/** True when the names were loaded without their curated profiles. */
+export function areProfilesMissing(): boolean {
+  return profilesFailed;
+}
 
 function dataUrl(file: string): string {
   return `${import.meta.env.BASE_URL}data/${file}`;
@@ -10,9 +16,12 @@ function dataUrl(file: string): string {
 async function loadDetails(): Promise<Record<string, NameDetails>> {
   try {
     const response = await fetch(dataUrl('details.json'));
-    if (!response.ok) return {};
-    return (await response.json()) as Record<string, NameDetails>;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const details = (await response.json()) as Record<string, NameDetails>;
+    profilesFailed = false;
+    return details;
   } catch {
+    profilesFailed = true;
     return {};
   }
 }

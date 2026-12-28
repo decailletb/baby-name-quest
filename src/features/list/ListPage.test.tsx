@@ -327,8 +327,8 @@ describe('ListPage', () => {
             ...entry,
             meaning: 'repos',
             etymology: "De l'hébreu noaẖ.",
-            traditions: ['juive', 'chretienne'],
-            themes: ['paix'],
+            traditions: ['jewish', 'christian'],
+            themes: ['peace'],
             uncertain: true,
           }
         : entry,

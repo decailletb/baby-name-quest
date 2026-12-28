@@ -12,7 +12,7 @@ const PERIODS: ReadonlyArray<readonly [number, number]> = [
   [1940, 1959],
   [1960, 1979],
   [1980, 1999],
-  [2000, 2014],
+  [2000, 2020],
 ];
 const CURRENT_YEARS = 5;
 /** A timeless name never falls below this share of its best period. */

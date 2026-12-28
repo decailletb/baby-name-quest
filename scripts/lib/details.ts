@@ -1,17 +1,17 @@
 import { readFileSync } from 'node:fs';
 
-const TRADITIONS = ['chretienne', 'juive', 'musulmane', 'hindoue', 'mythologie', 'aucune'];
+const TRADITIONS = ['christian', 'jewish', 'muslim', 'hindu', 'mythology', 'none'];
 const THEMES = [
   'nature',
-  'lumiere',
-  'force',
-  'amour',
-  'sagesse',
-  'paix',
-  'divin',
-  'joie',
-  'noblesse',
-  'beaute',
+  'light',
+  'strength',
+  'love',
+  'wisdom',
+  'peace',
+  'divine',
+  'joy',
+  'nobility',
+  'beauty',
 ];
 
 /** Curated profile of a name (data/details.json); mirrors `NameDetails` in src/data/types.ts. */
@@ -33,8 +33,8 @@ function checkCodes(name: string, field: string, values: string[] | undefined, k
 export function checkDetails(name: string, details: NameDetails): void {
   checkCodes(name, 'tradition', details.traditions, TRADITIONS);
   checkCodes(name, 'theme', details.themes, THEMES);
-  if (details.traditions?.includes('aucune') && details.traditions.length > 1) {
-    throw new Error(`details.json: ${name}: « aucune » excludes the other traditions`);
+  if (details.traditions?.includes('none') && details.traditions.length > 1) {
+    throw new Error(`details.json: ${name}: « none » excludes the other traditions`);
   }
 }
 

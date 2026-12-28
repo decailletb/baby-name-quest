@@ -396,8 +396,8 @@ describe('SwipePage', () => {
         meaning: 'combattant glorieux',
         etymology: 'Du germanique Hlodowig, « gloire » et « combat ».',
         character: 'courage, loyauté',
-        traditions: ['chretienne'],
-        themes: ['force'],
+        traditions: ['christian'],
+        themes: ['strength'],
       },
     ];
     renderPage(await seedAdapter());

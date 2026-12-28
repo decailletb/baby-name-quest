@@ -7,13 +7,13 @@ describe('curated details', () => {
     const table = loadDetails(path.join(process.cwd(), 'data', 'details.json'));
     expect(table.size).toBeGreaterThan(1900);
     expect(table.get('gabriel')?.traditions).toEqual(
-      expect.arrayContaining(['chretienne', 'juive', 'musulmane']),
+      expect.arrayContaining(['christian', 'jewish', 'muslim']),
     );
   });
 
   it('rejects unknown or contradictory codes', () => {
     expect(() => checkDetails('x', { traditions: ['chrétienne'] })).toThrow(/unknown tradition/);
     expect(() => checkDetails('x', { themes: ['eau'] })).toThrow(/unknown theme/);
-    expect(() => checkDetails('x', { traditions: ['aucune', 'juive'] })).toThrow(/excludes/);
+    expect(() => checkDetails('x', { traditions: ['none', 'jewish'] })).toThrow(/excludes/);
   });
 });

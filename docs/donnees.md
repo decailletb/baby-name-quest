@@ -139,9 +139,10 @@ quelques favoris :
 - `etymology` : une ou deux phrases sur la langue, les racines et l'histoire du prénom ;
 - `character` (optionnel) : traits évoqués par le sens ou par la figure qui a porté le prénom. C'est une évocation
   culturelle, pas un portrait des personnes qui le portent ;
-- `traditions` : `chretienne`, `juive`, `musulmane`, `hindoue` (hindoue ou bouddhiste), `mythologie`, ou `aucune`
+- `traditions` : `christian`, `jewish`, `muslim`, `hindu` (hindoue ou bouddhiste), `mythology`, ou `none`
   seule. Critères : textes sacrés, saints, sens religieux ou usage traditionnel. Un prénom peut en avoir plusieurs ;
-- `themes` : zéro à trois thèmes du sens ;
+- `themes` : zéro à trois thèmes du sens (`nature`, `light`, `strength`, `love`, `wisdom`, `peace`, `divine`, `joy`, `nobility`,
+  `beauty`) ;
 - `international` : facile à lire et à dire en français, en allemand et en anglais ;
 - `uncertain` : étymologie débattue ou inconnue, signalée dans l'interface.
 

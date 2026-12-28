@@ -2,19 +2,19 @@ export type Gender = 'f' | 'm' | 'x';
 export type Trend = 'up' | 'stable' | 'down';
 /** How the use of a name evolved since 1900 (French births). */
 export type NameStyle = 'timeless' | 'comeback' | 'modern' | 'vintage';
-/** Religious or mythological tradition a name belongs to; `aucune` stands alone. */
-export type Tradition = 'chretienne' | 'juive' | 'musulmane' | 'hindoue' | 'mythologie' | 'aucune';
+/** Religious or mythological tradition a name belongs to; `none` stands alone. */
+export type Tradition = 'christian' | 'jewish' | 'muslim' | 'hindu' | 'mythology' | 'none';
 export type Theme =
   | 'nature'
-  | 'lumiere'
-  | 'force'
-  | 'amour'
-  | 'sagesse'
-  | 'paix'
-  | 'divin'
-  | 'joie'
-  | 'noblesse'
-  | 'beaute';
+  | 'light'
+  | 'strength'
+  | 'love'
+  | 'wisdom'
+  | 'peace'
+  | 'divine'
+  | 'joy'
+  | 'nobility'
+  | 'beauty';
 
 /** Curated profile of a name, shipped apart in `public/data/details.json` (keyed by id). */
 export interface NameDetails {
