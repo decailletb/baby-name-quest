@@ -40,7 +40,7 @@ communs, synchronisés entre deux appareils via un simple code de couple.
 | 10 | Realtime Supabase (broadcast) + branchement runtime — fait dans l'adapter ; reste : tester le direct entre deux téléphones | [~] direct entre deux appareils à tester | 5c9fc01 |
 | 11 | CI GitHub Actions (verify + déploiement Pages, `enablement: true`) | [x] fait | 52d3a9b |
 | 12 | Polish mobile, accessibilité, README FR (installation Windows) | [x] fait | 2db072c, 6cf39d8 |
-| 13 | PR finale ouverte ; Pages activé (site en ligne) ; secrets Actions Supabase créés | [x] fait | — |
+| 13 | PR finale fusionnée ; Pages activé (site en ligne) ; secrets Actions Supabase créés | [x] fait | — |
 | 14 | Découvrir : ordre alphabétique ; signification des prénoms (table `data/meanings.json`, carte et détails) | [x] fait | — |
 | 15 | Liste : croix « Passer » à côté du cœur sur chaque ligne | [x] fait | — |
 | 16 | Découvrir : une carte par famille d'orthographes (clé phonétique), autres orthographes consultables et aimables | [x] fait | — |
