@@ -12,6 +12,9 @@ import {
 /** Header read by the row level security policies (see supabase/schema.sql). */
 export const COUPLE_CODE_HEADER = 'x-couple-code';
 
+/** The API silently caps every answer at 1 000 rows: longer lists are read page by page. */
+export const VOTES_PAGE_SIZE = 1000;
+
 interface CoupleRow {
   code: string;
   created_at: string;
@@ -154,13 +157,22 @@ export class SupabaseAdapter implements StorageAdapter {
   }
 
   async listVotes(coupleCode: string): Promise<Vote[]> {
-    const { data, error } = await this.client(coupleCode)
-      .from('votes')
-      .select('*')
-      .eq('couple_code', coupleCode)
-      .returns<VoteRow[]>();
-    if (error) throw new Error(error.message);
-    return (data ?? []).map(toVote);
+    const votes: Vote[] = [];
+    for (;;) {
+      // Ordered by primary key so that consecutive pages neither overlap nor skip rows.
+      const { data, error } = await this.client(coupleCode)
+        .from('votes')
+        .select('*')
+        .eq('couple_code', coupleCode)
+        .order('profile_id', { ascending: true })
+        .order('name_id', { ascending: true })
+        .range(votes.length, votes.length + VOTES_PAGE_SIZE - 1)
+        .returns<VoteRow[]>();
+      if (error) throw new Error(error.message);
+      const rows = data ?? [];
+      votes.push(...rows.map(toVote));
+      if (rows.length < VOTES_PAGE_SIZE) return votes;
+    }
   }
 
   async saveVote(coupleCode: string, vote: Vote): Promise<void> {
