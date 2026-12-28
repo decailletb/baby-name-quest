@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GenderBadge } from '../../components/NameBadges';
+import { NameProfileDisclosure } from '../../components/NameProfile';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import type { NameEntry } from '../../data/types';
@@ -166,6 +167,7 @@ export function MatchesTab({
                   </button>
                 </div>
               </div>
+              <NameProfileDisclosure entry={entry} />
               <div className="mt-1 flex justify-end">
                 <Button
                   variant="ghost"

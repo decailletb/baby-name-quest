@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { NameProfile } from '../../components/NameProfile';
+import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Chip } from '../../components/ui/Chip';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Spinner } from '../../components/ui/Spinner';
@@ -45,7 +47,7 @@ interface Ghost {
   fromDx: number;
 }
 
-type Sheet = 'filters' | 'spellings' | null;
+type Sheet = 'filters' | 'spellings' | 'profile' | null;
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -274,6 +276,7 @@ export function SwipePage() {
               likedByPartner={likedByPartner}
               spellings={spellings}
               onShowSpellings={spellings.length > 0 ? () => setSheet('spellings') : undefined}
+              onShowProfile={() => setSheet('profile')}
               reducedMotion={reducedMotion}
               onDecide={decide}
             />
@@ -296,6 +299,15 @@ export function SwipePage() {
               canUndo={history.length > 0}
             />
           </div>
+
+          <BottomSheet
+            open={sheet === 'profile'}
+            title={`Signification de ${current.name}`}
+            onClose={closeSheet}
+            closeLabel="Fermer la signification"
+          >
+            <NameProfile entry={current} />
+          </BottomSheet>
 
           <SpellingsSheet
             open={sheet === 'spellings'}

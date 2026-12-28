@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NameBadges } from '../../components/NameBadges';
+import { NameProfileDisclosure } from '../../components/NameProfile';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -66,6 +67,7 @@ export function MyFavoritesTab({
                   Retirer
                 </Button>
               </div>
+              <NameProfileDisclosure entry={entry} />
               <NoteEditor
                 entry={entry}
                 note={mine.get(entry.id)?.note ?? null}

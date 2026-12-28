@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
+import { TraitSections } from '../../components/TraitSections';
+import { FilterSection } from '../../components/ui/FilterSection';
 import { LETTERS } from '../../data/filters';
 import { POPULARITY_BUCKETS, formatCount } from '../../data/popularity';
+import { EMPTY_TRAITS } from '../../data/traits';
 import {
   countSwipeFilters,
   toggleSwipeBucket,
@@ -20,7 +22,7 @@ interface SwipeFilterSheetProps {
   onClose(): void;
 }
 
-/** Filters of the discovery queue: first letter and popularity. */
+/** Filters of the discovery queue: first letter, popularity and traits. */
 export function SwipeFilterSheet({
   open,
   filters,
@@ -41,7 +43,11 @@ export function SwipeFilterSheet({
             variant="secondary"
             disabled={activeCount === 0}
             onClick={() =>
-              onChange({ letters: [], popularity: POPULARITY_BUCKETS.map((bucket) => bucket.id) })
+              onChange({
+                letters: [],
+                popularity: POPULARITY_BUCKETS.map((bucket) => bucket.id),
+                traits: EMPTY_TRAITS,
+              })
             }
           >
             Tout afficher
@@ -52,7 +58,7 @@ export function SwipeFilterSheet({
         </div>
       }
     >
-      <Section title="Première lettre" grid>
+      <FilterSection title="Première lettre" grid>
         {LETTERS.map((letter) => (
           <Chip
             key={letter}
@@ -64,9 +70,9 @@ export function SwipeFilterSheet({
             {letter}
           </Chip>
         ))}
-      </Section>
+      </FilterSection>
 
-      <Section
+      <FilterSection
         title="Popularité"
         hint="Les orthographes proches sont déjà regroupées sur une seule carte"
       >
@@ -80,29 +86,11 @@ export function SwipeFilterSheet({
             <span className="ml-1 text-xs opacity-75">({bucket.hint})</span>
           </Chip>
         ))}
-      </Section>
+      </FilterSection>
+      <TraitSections
+        traits={filters.traits}
+        onChange={(traits) => onChange({ ...filters, traits })}
+      />
     </BottomSheet>
-  );
-}
-
-function Section({
-  title,
-  hint,
-  grid = false,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  grid?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold text-stone-700">{title}</legend>
-      {hint ? <p className="-mt-1 text-xs text-stone-500">{hint}</p> : null}
-      <div className={grid ? 'grid grid-cols-7 gap-1.5 sm:grid-cols-9' : 'flex flex-wrap gap-2'}>
-        {children}
-      </div>
-    </fieldset>
   );
 }

@@ -6,6 +6,7 @@ import {
   type SortKey,
 } from '../../data/filters';
 import { POPULARITY_BUCKETS, type PopularityBucket } from '../../data/popularity';
+import { sanitizeTraits } from '../../data/traits';
 import type { Gender, Trend } from '../../data/types';
 
 export const FILTERS_STORAGE_KEY = 'bnq.list.filters';
@@ -57,6 +58,7 @@ export function sanitizeFilters(input: unknown): NameFilters {
     popularity: stringList(raw.popularity, BUCKETS),
     trends: stringList(raw.trends, TRENDS),
     origins: stringList(raw.origins).slice(0, 50),
+    traits: sanitizeTraits(raw.traits),
     sort,
   };
 }

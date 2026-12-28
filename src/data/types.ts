@@ -1,8 +1,37 @@
 export type Gender = 'f' | 'm' | 'x';
 export type Trend = 'up' | 'stable' | 'down';
+/** How the use of a name evolved since 1900 (French births). */
+export type NameStyle = 'timeless' | 'comeback' | 'modern' | 'vintage';
+/** Religious or mythological tradition a name belongs to; `none` stands alone. */
+export type Tradition = 'christian' | 'jewish' | 'muslim' | 'hindu' | 'mythology' | 'none';
+export type Theme =
+  | 'nature'
+  | 'light'
+  | 'strength'
+  | 'love'
+  | 'wisdom'
+  | 'peace'
+  | 'divine'
+  | 'joy'
+  | 'nobility'
+  | 'beauty';
+
+/** Curated profile of a name, shipped apart in `public/data/details.json` (keyed by id). */
+export interface NameDetails {
+  /** One or two sentences on the language, the roots and the history of the name. */
+  etymology?: string;
+  /** Traits traditionally drawn from the meaning, e.g. « courage, loyauté ». */
+  character?: string;
+  traditions?: Tradition[];
+  themes?: Theme[];
+  /** Easy to read and say in French, German and English. */
+  international?: boolean;
+  /** The etymology is debated or unknown. */
+  uncertain?: boolean;
+}
 
 /** One first name as produced by `scripts/build-names.ts` in `public/data/names.json`. */
-export interface NameEntry {
+export interface NameEntry extends NameDetails {
   id: string;
   name: string;
   gender: Gender;
@@ -17,6 +46,7 @@ export interface NameEntry {
   origin?: string;
   /** Short French meaning of the name (curated), e.g. « force de Dieu ». */
   meaning?: string;
+  style?: NameStyle;
 }
 
 export interface NamesMeta {

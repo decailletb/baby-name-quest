@@ -75,6 +75,8 @@ export function SessionProvider({
   const [votes, setVotes] = useState<Vote[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  /** Numbers of the last refresh started and applied: an older one never overwrites a newer one. */
+  const refreshRef = useRef({ started: 0, applied: 0 });
   const deviceRef = useRef(device);
   deviceRef.current = device;
 
@@ -96,11 +98,14 @@ export function SessionProvider({
   const loadCouple = useCallback(
     async (code: string) => {
       if (!adapter) return;
+      const refresh = ++refreshRef.current.started;
       const [ensured, profileList, voteList] = await Promise.all([
         adapter.ensureCouple(code),
         adapter.listProfiles(code),
         adapter.listVotes(code),
       ]);
+      if (refresh < refreshRef.current.applied) return;
+      refreshRef.current.applied = refresh;
       setCouple(ensured);
       setProfiles(profileList);
       setVotes(voteList);

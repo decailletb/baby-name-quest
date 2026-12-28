@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-05T08:58:32.090Z",
+  "generatedAt": "2026-12-28T18:23:13.251Z",
   "total": 22870,
   "lastYear": 2025,
   "recentYears": {
@@ -52,16 +52,17 @@
       "minWeightedAverage": 20,
       "chWeight": 8
     },
-    "maxBytes": 4000000
+    "maxBytes": 5000000
   },
   "counts": {
     "total": 22870,
     "f": 12095,
     "m": 10090,
     "x": 685,
-    "withOrigin": 1193,
-    "withMeaning": 1193,
+    "withOrigin": 2267,
+    "withMeaning": 2449,
+    "withDetails": 2002,
     "withCH": 4572
   },
-  "sizeBytes": 3938217
+  "sizeBytes": 4136891
 }

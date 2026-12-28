@@ -1,4 +1,5 @@
 import { NameBadges } from '../../components/NameBadges';
+import { NameProfileDisclosure } from '../../components/NameProfile';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -90,6 +91,7 @@ export function TheirFavoritesTab({
                   </Button>
                 )}
               </div>
+              <NameProfileDisclosure entry={entry} />
             </li>
           );
         })}

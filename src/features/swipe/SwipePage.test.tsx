@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY_TRAITS } from '../../data/traits';
 import type { NameEntry } from '../../data/types';
 import { LocalStorageAdapter } from '../../storage/localStorageAdapter';
 import type { Profile } from '../../storage/types';
@@ -367,6 +368,7 @@ describe('SwipePage', () => {
     expect(JSON.parse(window.localStorage.getItem('bnq.swipe.filters') ?? '{}')).toEqual({
       letters: ['Z'],
       popularity: ['classic', 'common', 'original', 'rare'],
+      traits: EMPTY_TRAITS,
     });
     first.unmount();
 
@@ -383,5 +385,36 @@ describe('SwipePage', () => {
     await user.click(screen.getByRole('button', { name: 'Voir 3 prénoms' }));
     expect(await screen.findByRole('heading', { name: 'Emma' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtres' })).toBeInTheDocument();
+  });
+
+  it('opens the etymology of the card and filters by tradition', async () => {
+    const user = userEvent.setup();
+    namesState.names = [
+      NAMES[1],
+      {
+        ...NAMES[0],
+        meaning: 'combattant glorieux',
+        etymology: 'Du germanique Hlodowig, « gloire » et « combat ».',
+        character: 'courage, loyauté',
+        traditions: ['christian'],
+        themes: ['strength'],
+      },
+    ];
+    renderPage(await seedAdapter());
+    await screen.findByRole('heading', { name: 'Emma' });
+    expect(screen.queryByRole('button', { name: /Étymologie et caractère/ })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /Filtres · 1/ }));
+    await user.click(await screen.findByRole('button', { name: 'Chrétienne' }));
+    await user.click(screen.getByRole('button', { name: 'Voir 1 prénom' }));
+    expect(await screen.findByRole('heading', { name: 'Louis' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Filtres · 2/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Étymologie et caractère de Louis/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Signification de Louis' });
+    expect(dialog).toHaveTextContent('Du germanique Hlodowig');
+    expect(dialog).toHaveTextContent('courage, loyauté');
+    expect(dialog).toHaveTextContent('Chrétienne');
+    expect(dialog).toHaveTextContent('Force');
   });
 });

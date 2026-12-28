@@ -2,9 +2,10 @@
  * Build script for the first-name dataset of the app.
  *
  * Downloads the official INSEE (France) and OFS/BFS (Switzerland) files, normalises and merges them,
- * then writes public/data/names.json (compact) and public/data/names.meta.json (sources and statistics).
+ * then writes public/data/names.json (compact), public/data/details.json (curated profiles by id) and
+ * public/data/names.meta.json (sources and statistics).
  *
- * Usage:  npx tsx scripts/build-names.ts [--refresh] [--max-bytes=4000000]
+ * Usage:  npx tsx scripts/build-names.ts [--refresh] [--max-bytes=5000000]
  *   --refresh    ignore the files cached in data/cache and download them again
  *   --max-bytes  size budget of names.json; the lowest-count tail is dropped until it fits
  */
@@ -12,10 +13,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { loadDetails, type NameDetails } from './lib/details.js';
 import { formatBytes } from './lib/download.js';
 import { firstLetterOf, letterCount, toDisplayName, toMergeKey, toSlug } from './lib/normalize.js';
 import { loadBfs } from './lib/sources/bfs.js';
 import { loadInsee } from './lib/sources/insee.js';
+import { styleOf } from './lib/style.js';
 import type { Gender, NameEntry, NameRecord, SourceMeta, Trend } from './lib/types.js';
 
 // ---------------------------------------------------------------------------------------------
@@ -25,7 +28,7 @@ import type { Gender, NameEntry, NameRecord, SourceMeta, Trend } from './lib/typ
 /** Minimum number of letters for a name to be kept. */
 const MIN_LETTERS = 2;
 /** Minimum total number of births (all sources, all years) for a name to be kept. */
-const MIN_TOTAL_COUNT = 3;
+const MIN_TOTAL_COUNT = 31;
 /** Share of the minority sex (FR + CH, all years) from which a name is considered mixed ("x"). */
 const MIXED_GENDER_SHARE = 0.2;
 /** Number of most recent years used for the popularity score. */
@@ -44,7 +47,7 @@ const TREND_DOWN_RATIO = 0.75;
 /** Below this weighted yearly average (both windows), the trend is not meaningful and stays "stable". */
 const TREND_MIN_WEIGHTED_AVERAGE = 20;
 /** Default size budget for names.json. */
-const DEFAULT_MAX_BYTES = 4_000_000;
+const DEFAULT_MAX_BYTES = 5_000_000;
 
 // ---------------------------------------------------------------------------------------------
 // Paths (resolved from this file, so the script works from any working directory and any OS)
@@ -55,8 +58,10 @@ const rootDir = resolve(scriptsDir, '..');
 const cacheDir = join(rootDir, 'data', 'cache');
 const originsPath = join(rootDir, 'data', 'origins.json');
 const meaningsPath = join(rootDir, 'data', 'meanings.json');
+const detailsPath = join(rootDir, 'data', 'details.json');
 const outputDir = join(rootDir, 'public', 'data');
 const namesPath = join(outputDir, 'names.json');
+const detailsOutputPath = join(outputDir, 'details.json');
 const metaPath = join(outputDir, 'names.meta.json');
 
 interface Options {
@@ -280,8 +285,9 @@ async function main(): Promise<void> {
   const recentFrom = lastYear - RECENT_YEARS + 1;
   const origins = loadOrigins();
   const meanings = loadMeanings();
+  const details = loadDetails(detailsPath);
   console.log(
-    `  last available year: ${lastYear}; recent window ${recentFrom}-${lastYear}; ${origins.size} curated origins; ${meanings.size} curated meanings`,
+    `  last available year: ${lastYear}; recent window ${recentFrom}-${lastYear}; ${origins.size} curated origins; ${meanings.size} curated meanings; ${details.size} curated profiles`,
   );
 
   const candidates: Candidate[] = [];
@@ -320,6 +326,8 @@ async function main(): Promise<void> {
     if (origin) entry.origin = origin;
     const meaning = meanings.get(key);
     if (meaning) entry.meaning = meaning;
+    const style = styleOf(agg.fr, lastYear);
+    if (style) entry.style = style;
     candidates.push({ entry, total, score: recentFR + CH_WEIGHT * recentCH });
   }
   console.log(
@@ -342,6 +350,13 @@ async function main(): Promise<void> {
   writeFileSync(namesPath, json, { encoding: 'utf8' });
   const sizeBytes = Buffer.byteLength(json, 'utf8');
 
+  const profiles: Record<string, NameDetails> = {};
+  for (const { entry } of kept) {
+    const profile = details.get(toMergeKey(entry.name));
+    if (profile) profiles[entry.id] = profile;
+  }
+  writeFileSync(detailsOutputPath, JSON.stringify(profiles), { encoding: 'utf8' });
+
   const counts = {
     total: kept.length,
     f: 0,
@@ -349,6 +364,7 @@ async function main(): Promise<void> {
     x: 0,
     withOrigin: 0,
     withMeaning: 0,
+    withDetails: Object.keys(profiles).length,
     withCH: 0,
   };
   for (const { entry } of kept) {
@@ -397,6 +413,7 @@ function printSummary(
     x: number;
     withOrigin: number;
     withMeaning: number;
+    withDetails: number;
     withCH: number;
   },
 ): void {
@@ -408,11 +425,12 @@ function printSummary(
       .join(', ');
   console.log('Summary');
   console.log(
-    `  names: ${counts.total} (f ${counts.f}, m ${counts.m}, x ${counts.x}); with CH data: ${counts.withCH}; with origin: ${counts.withOrigin}; with meaning: ${counts.withMeaning}`,
+    `  names: ${counts.total} (f ${counts.f}, m ${counts.m}, x ${counts.x}); with CH data: ${counts.withCH}; with origin: ${counts.withOrigin}; with meaning: ${counts.withMeaning}; with profile: ${counts.withDetails}`,
   );
   console.log(`  top 10 girls: ${top('f')}`);
   console.log(`  top 10 boys:  ${top('m')}`);
   console.log(`  names.json: ${formatBytes(sizeBytes)} -> ${namesPath}`);
+  console.log(`  details.json -> ${detailsOutputPath}`);
   console.log(`  names.meta.json -> ${metaPath}`);
 }
 

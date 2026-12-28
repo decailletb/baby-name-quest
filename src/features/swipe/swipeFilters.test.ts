@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { EMPTY_TRAITS } from '../../data/traits';
 import type { NameEntry } from '../../data/types';
 import {
   DEFAULT_SWIPE_FILTERS,
@@ -40,10 +41,12 @@ describe('applySwipeFilters', () => {
   });
 
   it('combines the first letter and the popularity', () => {
-    const filters = { letters: ['Z'], popularity: ['rare' as const] };
+    const filters = { letters: ['Z'], popularity: ['rare' as const], traits: EMPTY_TRAITS };
     expect(applySwipeFilters(NAMES, filters).map((item) => item.name)).toEqual(['Zoé']);
     const all = ['classic', 'common', 'original', 'rare'] as const;
-    expect(applySwipeFilters(NAMES, { letters: ['E'], popularity: [...all] })).toHaveLength(3);
+    expect(
+      applySwipeFilters(NAMES, { letters: ['E'], popularity: [...all], traits: EMPTY_TRAITS }),
+    ).toHaveLength(3);
   });
 });
 
@@ -57,15 +60,17 @@ describe('toggles', () => {
   it('keeps the buckets in their natural order and never empties them', () => {
     const withRare = toggleSwipeBucket(DEFAULT_SWIPE_FILTERS, 'rare');
     expect(withRare.popularity).toEqual(['classic', 'common', 'original', 'rare']);
-    const onlyClassic = { letters: [], popularity: ['classic' as const] };
+    const onlyClassic = { letters: [], popularity: ['classic' as const], traits: EMPTY_TRAITS };
     expect(toggleSwipeBucket(onlyClassic, 'classic')).toEqual(onlyClassic);
     expect(toggleSwipeBucket(onlyClassic, 'original').popularity).toEqual(['classic', 'original']);
   });
 
   it('counts the active restrictions', () => {
-    expect(countSwipeFilters({ letters: [], popularity: [] })).toBe(0);
+    expect(countSwipeFilters({ letters: [], popularity: [], traits: EMPTY_TRAITS })).toBe(0);
     expect(countSwipeFilters(DEFAULT_SWIPE_FILTERS)).toBe(1);
-    expect(countSwipeFilters({ letters: ['A'], popularity: ['classic'] })).toBe(2);
+    expect(
+      countSwipeFilters({ letters: ['A'], popularity: ['classic'], traits: EMPTY_TRAITS }),
+    ).toBe(2);
   });
 });
 
@@ -82,11 +87,15 @@ describe('persistence', () => {
   });
 
   it('round-trips the filters and drops unknown values', () => {
-    writeSwipeFilters({ letters: ['A', 'Z'], popularity: ['rare'] });
-    expect(readSwipeFilters()).toEqual({ letters: ['A', 'Z'], popularity: ['rare'] });
+    writeSwipeFilters({ letters: ['A', 'Z'], popularity: ['rare'], traits: EMPTY_TRAITS });
+    expect(readSwipeFilters()).toEqual({
+      letters: ['A', 'Z'],
+      popularity: ['rare'],
+      traits: EMPTY_TRAITS,
+    });
     expect(
       sanitizeSwipeFilters({ letters: ['a', 'B', 'B', 3], popularity: ['classic', 'nope'] }),
-    ).toEqual({ letters: ['B'], popularity: ['classic'] });
+    ).toEqual({ letters: ['B'], popularity: ['classic'], traits: EMPTY_TRAITS });
     expect(sanitizeSwipeFilters({ popularity: [] }).popularity).toEqual(
       DEFAULT_SWIPE_FILTERS.popularity,
     );

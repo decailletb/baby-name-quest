@@ -42,7 +42,7 @@ Le script est écrit en TypeScript pur (Node ≥ 18, aucun outil système requis
 détection explicite de l'encodage UTF-8 / ISO-8859-1). Les fichiers téléchargés sont conservés dans `data/cache/`
 (ignoré par git) ; les sorties sont écrites en UTF-8 sans BOM avec des fins de ligne LF.
 
-Option `--max-bytes=<n>` : budget de taille de `names.json` (4 000 000 octets par défaut). Si le fichier dépasse
+Option `--max-bytes=<n>` : budget de taille de `names.json` (5 000 000 octets par défaut). Si le fichier dépasse
 ce budget, les prénoms les moins fréquents (effectif total le plus faible) sont retirés jusqu'à ce qu'il tienne ;
 le seuil réellement appliqué est écrit dans `names.meta.json` (`rules.minTotalCount`).
 
@@ -65,10 +65,11 @@ Tableau JSON compact (sans indentation) d'objets triés par `popularityRank` :
 | `length`         | `number`                     | Nombre de lettres, sans tirets, espaces ni apostrophes.                                                                                                                                                                                                 |
 | `origin`         | `string` (optionnel)         | Origine étymologique en français (`hébraïque`, `latin`, `grec`, `germanique`, `arabe`, `breton`, …) issue de la table `data/origins.json`.                                                                                                              |
 | `meaning`        | `string` (optionnel)         | Signification du prénom en français, courte (`force de Dieu`, `diminutif d'Anne, « pleine de grâce »`), issue de la table `data/meanings.json`.                                                                                                         |
+| `style`          | `string` (optionnel)         | `timeless`, `comeback`, `modern` ou `vintage` (voir « Style et époque »).                                                                                                                                                                               |
 
 `names.meta.json` contient : `generatedAt`, `total`, `lastYear`, `recentYears`, la liste `sources`
 (`name`, `url`, `licence`, `years`, URL de téléchargement, encodage détecté, nombre de lignes), les `rules`
-appliquées, les `counts` (par genre, avec données suisses, avec origine, avec signification) et `sizeBytes`.
+appliquées, les `counts` (par genre, avec données suisses, avec origine, avec signification, avec fiche) et `sizeBytes`.
 
 ## Règles de construction
 
@@ -82,7 +83,7 @@ appliquées, les `counts` (par genre, avec données suisses, avec origine, avec 
 3. Les effectifs français et suisses d'un même prénom, quel que soit le sexe déclaré, sont additionnés ; les
    effectifs par sexe servent à déterminer `gender`.
 4. Sont écartés : les prénoms de moins de 2 lettres, et ceux dont l'effectif total (France + Suisse, toutes années)
-   est inférieur à 3. Le budget de taille peut ensuite relever ce seuil (valeur effective dans `names.meta.json`).
+   est inférieur à 31. Le budget de taille peut ensuite relever ce seuil (valeur effective dans `names.meta.json`).
 5. `origin` et `meaning` sont recherchées dans `data/origins.json` et `data/meanings.json` de manière insensible à la
    casse (accents conservés). Une valeur vide dans une table est ignorée.
 
@@ -102,17 +103,53 @@ départagés par l'effectif total puis par ordre alphabétique.
 - Si les deux moyennes sont inférieures à 20 naissances pondérées par an, la tendance n'est pas significative et
   reste `stable`. Un prénom absent de la fenêtre de référence mais présent au-dessus de ce seuil aujourd'hui est `up`.
 
+### Style et époque
+
+Calculé par `scripts/lib/style.ts` sur les naissances en France par année, à partir de 300 naissances :
+
+- `modern` : au moins 85 % des naissances depuis 1990 ;
+- `comeback` (« Rétro de retour ») : porté avant 1960, tombé d'au moins moitié entre 1960 et 1999, puis au moins
+  triplé depuis ce creux, sans être déjà reparti nettement à la baisse ;
+- `timeless` (« Intemporel ») : jamais en dessous de 12 % de sa meilleure période depuis 1900 ;
+- `vintage` (« Moins donné aujourd'hui ») : aujourd'hui à 10 % ou moins de sa meilleure période.
+
+Les autres prénoms n'ont pas de style. Le choix « En vogue » du site correspond à la tendance `up`. Les syllabes
+et la terminaison sont calculées dans le navigateur (`src/data/sounds.ts`) ; les syllabes sont une estimation.
+
 ## Tables des origines et des significations
 
 `data/origins.json` est une table éditée à la main : `{ "<prénom en minuscules, accents conservés>": "<origine>" }`,
-environ 1 200 prénoms courants en France et en Suisse. Les libellés utilisés sont : hébraïque, araméen, grec, latin,
+plus de 2 000 prénoms courants en France et en Suisse. Les libellés utilisés sont : hébraïque, araméen, grec, latin,
 germanique, celtique, breton, irlandais, occitan, basque, italien, espagnol, portugais, anglais, scandinave, slave,
-persan, arabe, berbère, africain, turc, hindi, japonais, polynésien, albanais. Les origines étymologiques sont
+persan, arabe, berbère, africain, turc, hindi, japonais, polynésien, albanais, et quelques autres plus rares. Les origines étymologiques sont
 souvent débattues ; la table donne l'origine la plus communément admise et peut être complétée librement.
 
 `data/meanings.json` suit le même format : `{ "<prénom en minuscules, accents conservés>": "<signification>" }`,
 pour les mêmes prénoms que la table des origines. Chaque signification est une courte phrase en français
-(au plus 80 caractères, sans point final) : le sens étymologique communément admis, ou pour un diminutif, une
+(au plus 90 caractères, sans point final) : le sens étymologique communément admis, ou pour un diminutif, une
 variante ou un composé, le prénom de base et son sens (`diminutif d'Anne, « pleine de grâce »`). Lorsque le sens
 est débattu, la valeur le dit (`sens incertain, peut-être « … »`). Les deux tables peuvent être enrichies
 indépendamment ; il suffit ensuite de relancer `npm run build:names`.
+
+## Fiches détaillées
+
+`data/details.json` est une table éditée à la main, avec les mêmes clés, pour les 2 000 prénoms les plus donnés et
+quelques favoris :
+
+- `etymology` : une ou deux phrases sur la langue, les racines et l'histoire du prénom ;
+- `character` (optionnel) : traits évoqués par le sens ou par la figure qui a porté le prénom. C'est une évocation
+  culturelle, pas un portrait des personnes qui le portent ;
+- `traditions` : `christian`, `jewish`, `muslim`, `hindu` (hindoue ou bouddhiste), `mythology`, ou `none`
+  seule. Critères : textes sacrés, saints, sens religieux ou usage traditionnel. Un prénom peut en avoir plusieurs ;
+- `themes` : zéro à trois thèmes du sens (`nature`, `light`, `strength`, `love`, `wisdom`, `peace`, `divine`, `joy`, `nobility`,
+  `beauty`) ;
+- `international` : facile à lire et à dire en français, en allemand et en anglais ;
+- `uncertain` : étymologie débattue ou inconnue, signalée dans l'interface.
+
+`npm run build:names` contrôle les codes et écrit `public/data/details.json`, indexé par `id`. Le site charge ce
+fichier à part de `names.json` et continue de fonctionner sans lui. Un prénom sans fiche n'apparaît pas lorsqu'un
+filtre de tradition, de thème ou « facile en français, allemand et anglais » est actif.
+
+Les fiches ont été recoupées, lorsque c'était possible, avec les entrées du Wiktionnaire (français, anglais) :
+environ 1 700 prénoms sur 2 000 y ont une entrée. Les autres reposent sur l'usage admis et méritent d'être vérifiés
+avant un choix définitif.

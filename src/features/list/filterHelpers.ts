@@ -1,5 +1,6 @@
 import type { NameFilters } from '../../data/filters';
 import { POPULARITY_BUCKETS } from '../../data/popularity';
+import { TRAIT_GROUPS, toggleTrait } from '../../data/traits';
 import { GENDER_LABELS, TREND_LABELS, type Gender, type GenderPreference } from '../../data/types';
 import { describeLength } from './lengthChips';
 
@@ -80,6 +81,18 @@ export function listActiveFilterChips(filters: NameFilters): ActiveFilterChip[] 
         origins: current.origins.filter((item) => item !== origin),
       }),
     });
+  }
+  for (const group of TRAIT_GROUPS) {
+    for (const id of filters.traits[group.key]) {
+      chips.push({
+        key: `${group.key}:${id}`,
+        label: group.options.find((option) => option.id === id)?.label ?? id,
+        remove: (current) =>
+          current.traits[group.key].includes(id)
+            ? { ...current, traits: toggleTrait(current.traits, group.key, id) }
+            : current,
+      });
+    }
   }
   return chips;
 }

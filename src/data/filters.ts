@@ -1,4 +1,5 @@
 import { popularityBucket, type PopularityBucket } from './popularity';
+import { EMPTY_TRAITS, countTraits, matchesTraits, type TraitFilters } from './traits';
 import type { Gender, GenderPreference, NameEntry, Trend } from './types';
 
 export type SortKey = 'popularity' | 'alpha' | 'length' | 'trend';
@@ -12,6 +13,7 @@ export interface NameFilters {
   popularity: PopularityBucket[];
   trends: Trend[];
   origins: string[];
+  traits: TraitFilters;
   sort: SortKey;
 }
 
@@ -24,6 +26,7 @@ export const EMPTY_FILTERS: NameFilters = {
   popularity: [],
   trends: [],
   origins: [],
+  traits: EMPTY_TRAITS,
   sort: 'popularity',
 };
 
@@ -69,7 +72,7 @@ export function matchesFilters(
   if (filters.trends.length > 0 && !filters.trends.includes(entry.trend)) return false;
   if (filters.origins.length > 0 && (!entry.origin || !filters.origins.includes(entry.origin)))
     return false;
-  return true;
+  return matchesTraits(entry, filters.traits);
 }
 
 const TREND_ORDER: Record<Trend, number> = { up: 0, stable: 1, down: 2 };
@@ -113,7 +116,7 @@ export function countActiveFilters(filters: NameFilters): number {
   if (filters.popularity.length > 0) count += 1;
   if (filters.trends.length > 0) count += 1;
   if (filters.origins.length > 0) count += 1;
-  return count;
+  return count + countTraits(filters.traits);
 }
 
 /** Distinct origins present in the dataset, most frequent first. */
