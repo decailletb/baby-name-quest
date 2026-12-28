@@ -1,4 +1,4 @@
-import type { NameEntry, NamesMeta } from './types';
+import type { NameDetails, NameEntry, NamesMeta } from './types';
 
 let cache: Promise<NameEntry[]> | null = null;
 
@@ -6,13 +6,31 @@ function dataUrl(file: string): string {
   return `${import.meta.env.BASE_URL}data/${file}`;
 }
 
-/** Loads and caches the static dataset shipped in `public/data/names.json`. */
+/** Curated profiles by name id; the site keeps working without them. */
+async function loadDetails(): Promise<Record<string, NameDetails>> {
+  try {
+    const response = await fetch(dataUrl('details.json'));
+    if (!response.ok) return {};
+    return (await response.json()) as Record<string, NameDetails>;
+  } catch {
+    return {};
+  }
+}
+
+async function fetchNames(): Promise<NameEntry[]> {
+  const [response, details] = await Promise.all([fetch(dataUrl('names.json')), loadDetails()]);
+  if (!response.ok) throw new Error(`Impossible de charger les prénoms (${response.status})`);
+  const entries = (await response.json()) as NameEntry[];
+  return entries.map((entry) => {
+    const extra = details[entry.id];
+    return extra ? { ...entry, ...extra } : entry;
+  });
+}
+
+/** Loads and caches the static dataset shipped in `public/data`. */
 export function loadNames(): Promise<NameEntry[]> {
   if (!cache) {
-    cache = fetch(dataUrl('names.json')).then(async (response) => {
-      if (!response.ok) throw new Error(`Impossible de charger les prénoms (${response.status})`);
-      return (await response.json()) as NameEntry[];
-    });
+    cache = fetchNames();
     cache.catch(() => {
       cache = null;
     });

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { GenderBadge, NameMeaning, NameStats, TrendBadge } from '../../components/NameBadges';
 import { Badge } from '../../components/ui/Badge';
+import { hasProfile } from '../../data/traits';
 import type { NameEntry } from '../../data/types';
 import { describeSpellings } from '../../data/variants';
 import type { VoteValue } from '../../storage';
@@ -20,6 +21,8 @@ export interface CardFaceProps {
   spellings?: NameEntry[];
   /** Opens the list of spellings; without it the spellings are only mentioned. */
   onShowSpellings?: () => void;
+  /** Opens the etymology and the rest of the profile. */
+  onShowProfile?: () => void;
   style?: CSSProperties;
   className?: string;
 }
@@ -31,6 +34,7 @@ export function CardFace({
   overlay = null,
   spellings = [],
   onShowSpellings,
+  onShowProfile,
   style,
   className = '',
 }: CardFaceProps) {
@@ -64,7 +68,21 @@ export function CardFace({
         <h2 className="max-w-full text-4xl leading-tight font-extrabold break-words text-stone-800 sm:text-6xl">
           {entry.name}
         </h2>
-        <NameMeaning entry={entry} className="max-w-prose text-base sm:text-lg" />
+        {onShowProfile && hasProfile(entry) ? (
+          <button
+            type="button"
+            onClick={onShowProfile}
+            aria-label={`${entry.meaning ? `${entry.meaning}. ` : ''}Étymologie et caractère de ${entry.name}`}
+            className="max-w-prose rounded-2xl px-3 py-1.5 text-base text-stone-600 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 sm:text-lg"
+          >
+            {entry.meaning ? <span className="italic">✨ {entry.meaning} </span> : null}
+            <span className="text-sm font-semibold whitespace-nowrap text-rose-700">
+              En savoir plus ›
+            </span>
+          </button>
+        ) : (
+          <NameMeaning entry={entry} className="max-w-prose text-base sm:text-lg" />
+        )}
         {spellingsText && onShowSpellings ? (
           <button
             type="button"
@@ -100,6 +118,7 @@ export interface SwipeCardProps {
   likedByPartner?: string | null;
   spellings?: NameEntry[];
   onShowSpellings?: () => void;
+  onShowProfile?: () => void;
   reducedMotion: boolean;
   onDecide: (value: VoteValue, fromDx: number) => void;
 }
@@ -110,6 +129,7 @@ export function SwipeCard({
   likedByPartner,
   spellings,
   onShowSpellings,
+  onShowProfile,
   reducedMotion,
   onDecide,
 }: SwipeCardProps) {
@@ -133,6 +153,7 @@ export function SwipeCard({
         likedByPartner={likedByPartner}
         spellings={spellings}
         onShowSpellings={onShowSpellings}
+        onShowProfile={onShowProfile}
         style={gesture.style}
         overlay={
           previewDirection ? { direction: previewDirection, opacity: gesture.progress } : null

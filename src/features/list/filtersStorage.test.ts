@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EMPTY_FILTERS } from '../../data/filters';
+import { EMPTY_TRAITS } from '../../data/traits';
 import {
   FILTERS_STORAGE_KEY,
   readStoredFilters,
@@ -37,6 +38,7 @@ describe('sanitizeFilters', () => {
       popularity: ['classic'],
       trends: ['up'],
       origins: ['latin'],
+      traits: EMPTY_TRAITS,
       sort: 'alpha',
     });
   });

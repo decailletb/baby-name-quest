@@ -318,4 +318,34 @@ describe('ListPage', () => {
     expect(rowNames()).toHaveLength(130);
     expect(screen.queryByRole('button', { name: /Afficher plus/ })).not.toBeInTheDocument();
   });
+
+  it('filters by tradition and theme, with removable chips, and shows the profile', async () => {
+    const user = userEvent.setup();
+    namesState.current.names = NAMES.map((entry) =>
+      entry.name === 'Noah'
+        ? {
+            ...entry,
+            meaning: 'repos',
+            etymology: "De l'hébreu noaẖ.",
+            traditions: ['juive', 'chretienne'],
+            themes: ['paix'],
+            uncertain: true,
+          }
+        : entry,
+    );
+    await renderPage(await seed());
+    await user.click(screen.getByRole('button', { name: /Filtres/ }));
+    await user.click(screen.getByRole('button', { name: 'Juive' }));
+    await user.click(screen.getByRole('button', { name: 'Paix' }));
+    await user.click(screen.getByRole('button', { name: 'Voir 1 prénom' }));
+    expect(rowNames()).toEqual(['Noah']);
+
+    await user.click(screen.getByRole('button', { name: /^Noah/ }));
+    expect(screen.getByText("De l'hébreu noaẖ.")).toBeInTheDocument();
+    expect(screen.getByText(/Étymologie débattue/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le filtre Paix' }));
+    await user.click(screen.getByRole('button', { name: 'Retirer le filtre Juive' }));
+    expect(rowNames()).toHaveLength(10);
+  });
 });

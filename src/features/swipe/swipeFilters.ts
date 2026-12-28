@@ -1,13 +1,21 @@
 import { LETTERS } from '../../data/filters';
 import { POPULARITY_BUCKETS, popularityBucket, type PopularityBucket } from '../../data/popularity';
+import {
+  EMPTY_TRAITS,
+  countTraits,
+  matchesTraits,
+  sanitizeTraits,
+  type TraitFilters,
+} from '../../data/traits';
 import type { NameEntry } from '../../data/types';
 
-/** Filters narrowing the discovery queue; both lists are « any of », an empty list means « all ». */
+/** Filters narrowing the discovery queue; an empty list means « all ». */
 export interface SwipeFilters {
   /** First letters (without accent) to keep. */
   letters: string[];
   /** Popularity buckets to keep. */
   popularity: PopularityBucket[];
+  traits: TraitFilters;
 }
 
 const BUCKETS: readonly PopularityBucket[] = POPULARITY_BUCKETS.map((bucket) => bucket.id);
@@ -19,6 +27,7 @@ const BUCKETS: readonly PopularityBucket[] = POPULARITY_BUCKETS.map((bucket) => 
 export const DEFAULT_SWIPE_FILTERS: SwipeFilters = {
   letters: [],
   popularity: ['classic', 'common', 'original'],
+  traits: EMPTY_TRAITS,
 };
 
 export const SWIPE_FILTERS_KEY = 'bnq.swipe.filters';
@@ -26,7 +35,7 @@ export const SWIPE_FILTERS_KEY = 'bnq.swipe.filters';
 export function matchesSwipeFilters(entry: NameEntry, filters: SwipeFilters): boolean {
   if (filters.letters.length > 0 && !filters.letters.includes(entry.firstLetter)) return false;
   if (!filters.popularity.includes(popularityBucket(entry))) return false;
-  return true;
+  return matchesTraits(entry, filters.traits);
 }
 
 export function applySwipeFilters(
@@ -41,7 +50,7 @@ export function countSwipeFilters(filters: SwipeFilters): number {
   let count = 0;
   if (filters.letters.length > 0) count += 1;
   if (filters.popularity.length > 0 && filters.popularity.length < BUCKETS.length) count += 1;
-  return count;
+  return count + countTraits(filters.traits);
 }
 
 export function toggleSwipeLetter(filters: SwipeFilters, letter: string): SwipeFilters {
@@ -83,6 +92,7 @@ export function sanitizeSwipeFilters(input: unknown): SwipeFilters {
   return {
     letters: stringList(raw.letters, LETTERS),
     popularity: popularity.length > 0 ? popularity : [...DEFAULT_SWIPE_FILTERS.popularity],
+    traits: sanitizeTraits(raw.traits),
   };
 }
 

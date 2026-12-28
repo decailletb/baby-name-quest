@@ -4,15 +4,19 @@ Un site web, en français et pensé pour le téléphone, pour parcourir des mill
 et constituer sa shortlist **à deux** : chacun aime ou passe, voit les favoris de l'autre, et
 les coups de cœur communs remontent dans « Nos matchs ».
 
-**Site déployé :** https://decaileltb.github.io/baby-name-quest/
+**Site déployé :** https://decailletb.github.io/baby-name-quest/
 
 ## Fonctionnalités
 - **Découvrir (swipe)** : un prénom à la fois, ❤️ j'aime / ✕ je passe, gestes tactiles et flèches
   clavier, annulation de la dernière décision, progression, reprise là où on s'était arrêté ;
   ordre de popularité, ordre alphabétique ou mélange. Pour chaque prénom : naissances en France et
-  en Suisse, popularité, tendance sur 10 ans, origine et signification.
+  en Suisse, popularité, tendance sur 10 ans, origine et signification ; le lien « En savoir plus »
+  ouvre la fiche détaillée (racines, histoire, caractère évoqué, tradition religieuse, thèmes).
 - **Liste** : recherche instantanée (insensible aux accents), filtres genre / première lettre /
   longueur / popularité / tendance / origine, tri, et « aimer » directement depuis la liste.
+- **Filtres communs à Découvrir et à la Liste** : tradition religieuse, thème du sens, style et
+  époque, nombre de syllabes, terminaison, prénom simple ou composé, bien plus donné en Suisse, facile en
+  français, allemand et anglais, sans accent.
 - **Nos matchs** : les prénoms aimés par les deux, avec un top commun que l'on peut ordonner ;
   vues « Mes favoris » et « Ses favoris » avec notes.
 - **Identification sans compte** : un code de couple partagé, un prénom d'utilisateur, le genre

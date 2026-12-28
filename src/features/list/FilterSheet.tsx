@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { TraitSections } from '../../components/TraitSections';
 import { Button } from '../../components/ui/Button';
 import { Chip } from '../../components/ui/Chip';
+import { FilterSection } from '../../components/ui/FilterSection';
 import {
   EMPTY_FILTERS,
   LETTERS,
@@ -128,7 +130,7 @@ export function FilterSheet({
         </header>
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-4">
-          <Section title="Genre">
+          <FilterSection title="Genre">
             {genders.map((gender) => (
               <Chip
                 key={gender}
@@ -140,9 +142,9 @@ export function FilterSheet({
                 {GENDER_LABELS[gender]}
               </Chip>
             ))}
-          </Section>
+          </FilterSection>
 
-          <Section title="Première lettre" grid>
+          <FilterSection title="Première lettre" grid>
             {LETTERS.map((letter) => (
               <Chip
                 key={letter}
@@ -156,9 +158,9 @@ export function FilterSheet({
                 {letter}
               </Chip>
             ))}
-          </Section>
+          </FilterSection>
 
-          <Section title="Longueur" hint="Nombre de lettres">
+          <FilterSection title="Longueur" hint="Nombre de lettres">
             {LENGTH_CHIPS.map((chip) => (
               <Chip
                 key={chip.id}
@@ -168,9 +170,9 @@ export function FilterSheet({
                 {chip.label}
               </Chip>
             ))}
-          </Section>
+          </FilterSection>
 
-          <Section title="Popularité">
+          <FilterSection title="Popularité">
             {POPULARITY_BUCKETS.map((bucket) => (
               <Chip
                 key={bucket.id}
@@ -183,9 +185,9 @@ export function FilterSheet({
                 <span className="ml-1 text-xs opacity-75">({bucket.hint})</span>
               </Chip>
             ))}
-          </Section>
+          </FilterSection>
 
-          <Section title="Tendance">
+          <FilterSection title="Tendance">
             {TRENDS.map((trend) => (
               <Chip
                 key={trend}
@@ -195,10 +197,10 @@ export function FilterSheet({
                 {TREND_LABELS[trend]}
               </Chip>
             ))}
-          </Section>
+          </FilterSection>
 
           {origins.length > 0 ? (
-            <Section title="Origine">
+            <FilterSection title="Origine">
               {visibleOrigins.map((origin) => (
                 <Chip
                   key={origin}
@@ -221,10 +223,15 @@ export function FilterSheet({
                   {showAllOrigins ? 'Moins' : `Plus (${hiddenOriginCount})`}
                 </Button>
               ) : null}
-            </Section>
+            </FilterSection>
           ) : null}
 
-          <Section title="Tri">
+          <TraitSections
+            traits={filters.traits}
+            onChange={(traits) => onChange({ ...filters, traits })}
+          />
+
+          <FilterSection title="Tri">
             {SORT_KEYS.map((key) => (
               <Chip
                 key={key}
@@ -234,7 +241,7 @@ export function FilterSheet({
                 {SORT_LABELS[key]}
               </Chip>
             ))}
-          </Section>
+          </FilterSection>
         </div>
 
         <footer className="grid grid-cols-2 gap-2 border-t border-stone-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -251,36 +258,5 @@ export function FilterSheet({
         </footer>
       </div>
     </div>
-  );
-}
-
-function Section({
-  title,
-  hint,
-  grid = false,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  grid?: boolean;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id}>
-      <h3 id={id} className="text-sm font-semibold text-stone-700">
-        {title}
-        {hint ? <span className="ml-2 text-xs font-normal text-stone-500">{hint}</span> : null}
-      </h3>
-      <div
-        role="group"
-        aria-labelledby={id}
-        className={
-          grid ? 'mt-2 grid grid-cols-7 gap-1.5 sm:grid-cols-9' : 'mt-2 flex flex-wrap gap-2'
-        }
-      >
-        {children}
-      </div>
-    </section>
   );
 }
