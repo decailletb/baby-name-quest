@@ -12,7 +12,7 @@ import {
 /** Header read by the row level security policies (see supabase/schema.sql). */
 export const COUPLE_CODE_HEADER = 'x-couple-code';
 
-/** The API silently caps every answer at 1 000 rows: longer lists are read page by page. */
+/** The API silently caps every answer (1 000 rows by default): votes are read page by page. */
 export const VOTES_PAGE_SIZE = 1000;
 
 interface CoupleRow {
@@ -158,20 +158,28 @@ export class SupabaseAdapter implements StorageAdapter {
 
   async listVotes(coupleCode: string): Promise<Vote[]> {
     const votes: Vote[] = [];
+    let last: VoteRow | undefined;
     for (;;) {
-      // Ordered by primary key so that consecutive pages neither overlap nor skip rows.
-      const { data, error } = await this.client(coupleCode)
+      let query = this.client(coupleCode)
         .from('votes')
         .select('*')
         .eq('couple_code', coupleCode)
         .order('profile_id', { ascending: true })
         .order('name_id', { ascending: true })
-        .range(votes.length, votes.length + VOTES_PAGE_SIZE - 1)
-        .returns<VoteRow[]>();
+        .limit(VOTES_PAGE_SIZE);
+      // Resume after the last key rather than at an offset: votes saved or removed between two
+      // requests cannot shift the following pages.
+      if (last) {
+        query = query.or(
+          `profile_id.gt.${last.profile_id},and(profile_id.eq.${last.profile_id},name_id.gt."${last.name_id}")`,
+        );
+      }
+      const { data, error } = await query.returns<VoteRow[]>();
       if (error) throw new Error(error.message);
-      const rows = data ?? [];
-      votes.push(...rows.map(toVote));
-      if (rows.length < VOTES_PAGE_SIZE) return votes;
+      // Only an empty page ends the list: the server may cap pages below the requested size.
+      if (!data?.length) return votes;
+      votes.push(...data.map(toVote));
+      last = data[data.length - 1];
     }
   }
 
