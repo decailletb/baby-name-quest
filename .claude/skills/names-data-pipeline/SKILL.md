@@ -19,7 +19,7 @@ Voir `docs/donnees.md` pour les URL exactes et les licences.
 
 ## Schéma d'un prénom
 `id`, `name`, `gender` (`f`|`m`|`x`), `countFR`, `countCH`, `recentFR`, `recentCH`,
-`popularityRank`, `trend` (`up`|`stable`|`down`), `firstLetter` (sans accent), `length`, `origin?`, `meaning?`.
+`popularityRank`, `trend` (`up`|`stable`|`down`), `firstLetter` (sans accent), `length`, `origin?`, `meaning?`, `style?`.
 
 ## Règles
 - Fusion insensible à la casse, accents conservés (« Zoé » ≠ « Zoe »).
@@ -29,9 +29,11 @@ Voir `docs/donnees.md` pour les URL exactes et les licences.
 - Tendance : moyenne des 3 dernières années vs 10 ans plus tôt ; ±25 % → `up`/`down`, sinon `stable`.
 - Origine : table curatée `data/origins.json` (clé = prénom en minuscules, accents conservés).
 - Signification : table curatée `data/meanings.json`, même format et mêmes clés que les origines ;
-  valeur courte en français (≤ 80 caractères, sans point final), origine et signification restent
+  valeur courte en français (≤ 90 caractères, sans point final), origine et signification restent
   cohérentes entre elles.
+- Fiches : `data/details.json` (étymologie, caractère, traditions, thèmes), mêmes clés, écrites dans
+  `public/data/details.json` par `id`.
 
 ## Vérifications après régénération
 - « Zoé », « Loïc », « Anaïs », « Noé » intacts ; « Luca » avec `countCH > 0`.
-- Taille du JSON < 4 Mo ; `npm run test` (tests du chargeur et des filtres) vert.
+- Taille de `names.json` < 5 Mo ; `npm run test` (tests du chargeur et des filtres) vert.

@@ -26,6 +26,7 @@ export interface SourceMeta {
 
 export type Gender = 'f' | 'm' | 'x';
 export type Trend = 'up' | 'stable' | 'down';
+export type NameStyle = 'timeless' | 'comeback' | 'modern' | 'vintage';
 
 /** One entry of public/data/names.json. */
 export interface NameEntry {
@@ -43,4 +44,6 @@ export interface NameEntry {
   origin?: string;
   /** Short French meaning of the name (curated), e.g. « force de Dieu ». */
   meaning?: string;
+  /** Evolution of the French births since 1900, when there are enough of them. */
+  style?: NameStyle;
 }
