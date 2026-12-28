@@ -37,10 +37,10 @@ communs, synchronisés entre deux appareils via un simple code de couple.
 | 7 | Mode swipe (gestes, clavier, annuler, progression, reprise) | [x] fait | 605fb77 |
 | 8 | Vue liste + recherche + filtres + tri + « aimer » direct | [x] fait | 6046274 |
 | 9 | Page « Nos matchs » + mes favoris / ses favoris + top commun ordonnable | [x] fait | 9709520 |
-| 10 | Realtime Supabase (broadcast) + branchement runtime — fait dans l'adapter ; reste : tester avec de vraies clés | [~] en attente des clés | 5c9fc01 |
+| 10 | Realtime Supabase (broadcast) + branchement runtime — fait dans l'adapter ; reste : tester le direct entre deux téléphones | [~] direct entre deux appareils à tester | 5c9fc01 |
 | 11 | CI GitHub Actions (verify + déploiement Pages, `enablement: true`) | [x] fait | 52d3a9b |
 | 12 | Polish mobile, accessibilité, README FR (installation Windows) | [x] fait | 2db072c, 6cf39d8 |
-| 13 | PR finale ouverte ; Pages activé (site en ligne) ; secrets Actions Supabase à créer | [~] secrets en attente | — |
+| 13 | PR finale ouverte ; Pages activé (site en ligne) ; secrets Actions Supabase créés | [x] fait | — |
 | 14 | Découvrir : ordre alphabétique ; signification des prénoms (table `data/meanings.json`, carte et détails) | [x] fait | — |
 | 15 | Liste : croix « Passer » à côté du cœur sur chaque ligne | [x] fait | — |
 | 16 | Découvrir : une carte par famille d'orthographes (clé phonétique), autres orthographes consultables et aimables | [x] fait | — |
@@ -48,19 +48,22 @@ communs, synchronisés entre deux appareils via un simple code de couple.
 | 18 | Familles d'orthographes affinées (é final, « dj », finales muettes, prénoms mixtes) | [x] fait | b0f0d5f |
 | 19 | Base injoignable : message clair + « Réessayer » ; workflow de maintien Supabase (lun./jeu.) | [x] fait | 6468dad, 6c754b3 |
 | 20 | Votes : chargement complet au-delà de 1 000 lignes (pagination) | [x] fait | ec20cff |
-| 21 | Fiches détaillées (étymologie, caractère, traditions, thèmes) pour 2 002 prénoms | [x] fait | — |
-| 22 | Filtres communs : tradition, thème, style et époque, sonorité, Suisse et international | [x] fait | — |
+| 21 | Fiches détaillées (étymologie, caractère, traditions, thèmes) pour 2 002 prénoms | [x] fait | PR #7 |
+| 22 | Filtres communs : tradition, thème, style et époque, sonorité, Suisse et international | [x] fait | PR #7 |
 
 ## PROCHAINE ACTION
-1. Benjamin : relire et fusionner la PR de la branche `feat/sleepy-fermi-11rhiu` (le site n'est déployé que
-   depuis `main`).
-2. Après la fusion : vérifier sur les deux téléphones que tous les favoris et prénoms passés sont là.
-3. Compléter au besoin `data/details.json` (prénoms au-delà du rang 2 000), puis `npm run build:names`.
+1. Tester le temps réel avec deux téléphones et le même code de couple : un « j'aime » doit apparaître chez
+   l'autre sans recharger. Consigner le résultat ici.
+2. Au besoin, compléter `data/details.json` (prénoms au-delà du rang 2 000), puis `npm run build:names`.
 
 ## BLOQUÉ / EN ATTENTE DE BENJAMIN
-- Fusion de la PR.
+- Rien.
 
 ## Journal
+- 2026-12-28 — PR #7 fusionnée, CI verte, site déployé. Vérifié sur le site en ligne avec les deux profils
+  (lecture seule) : 12 favoris chacun, 2 matchs, favoris de l'autre visibles. Suites de la relecture : pagination
+  des votes par clé, rafraîchissements croisés, message si les fiches ne se chargent pas, codes internes en
+  anglais. Tests : 157 verts.
 - 2026-12-28 — Base Supabase en ligne (maintien vert) ; données du couple présentes : 2 profils, 1 422 votes,
   24 favoris, 2 matchs. Défaut trouvé : l'API plafonne à 1 000 lignes, 422 votes n'étaient pas chargés ; lecture
   paginée, vérifiée contre la vraie base (1 422 chargés). Ajouts : fiches détaillées (`data/details.json`,
